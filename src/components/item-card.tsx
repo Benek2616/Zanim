@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { analyzeItem } from "@/lib/ai-analysis";
 import {
@@ -14,7 +14,7 @@ import {
 } from "@/lib/zanim";
 import { formatUsd } from "@/lib/prices";
 
-export function ItemCard({
+function ItemCardComponent({
   item,
   now,
   profile,
@@ -47,7 +47,7 @@ export function ItemCard({
     profile.monthlyIncomeGrosze,
     profile.monthlyHours,
   );
-  const analysis = showAnalysis ? analyzeItem(item, history) : null;
+  const analysis = showAnalysis && openAnalysis ? analyzeItem(item, history) : null;
 
   const track = item.priceTrack;
   let priceDelta: { pct: number; label: string } | null = null;
@@ -78,9 +78,9 @@ export function ItemCard({
           : null;
 
   return (
-    <article className="card-hover overflow-hidden rounded-2xl border border-line/60 bg-surface shadow-card">
+    <article className="item-card-root card-hover overflow-hidden rounded-2xl border border-line/60 bg-surface shadow-card">
       <div
-        className="h-1 bg-elevated"
+        className="h-1 overflow-hidden bg-elevated"
         role="progressbar"
         aria-label={ready ? "Czas oddechu minął" : "Czas oddechu"}
         aria-valuemin={0}
@@ -88,8 +88,8 @@ export function ItemCard({
         aria-valuenow={Math.round(progress)}
       >
         <div
-          className={`h-full transition-[width] duration-500 ${ready ? "bg-saved" : "bg-fg/80"}`}
-          style={{ width: `${progress}%` }}
+          className={`h-full origin-left ${ready ? "bg-saved" : "bg-fg/80"}`}
+          style={{ transform: `scaleX(${progress / 100})`, transition: "transform 0.5s linear" }}
         />
       </div>
 
@@ -100,6 +100,7 @@ export function ItemCard({
             alt=""
             className="h-full w-full object-cover"
             loading="lazy"
+            decoding="async"
             onError={(e) => {
               (e.target as HTMLImageElement).parentElement!.style.display = "none";
             }}
@@ -263,3 +264,5 @@ export function ItemCard({
     </article>
   );
 }
+
+export const ItemCard = memo(ItemCardComponent);

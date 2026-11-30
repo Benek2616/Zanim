@@ -16,7 +16,7 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!pendingUndo) return;
-    const id = window.setInterval(() => setTick((t) => t + 1), 250);
+    const id = window.setInterval(() => setTick((t) => t + 1), 1000);
     return () => window.clearInterval(id);
   }, [pendingUndo]);
 

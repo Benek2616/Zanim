@@ -100,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <a href="#tresc" className="skip-link">
           Przejdź do treści
         </a>
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/60 bg-bg/80 px-5 pb-3 pt-[max(0.85rem,env(safe-area-inset-top))] backdrop-blur-md">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/60 bg-bg/95 px-5 pb-3 pt-[max(0.85rem,env(safe-area-inset-top))]">
           <Link to="/" className="flex items-center gap-2.5 text-fg">
             <ZMark />
             <span className="font-serif text-lg font-medium tracking-tight">Zanim</span>
@@ -125,7 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#tresc" className="skip-link">
         Przejdź do treści
       </a>
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/60 bg-bg/85 px-5 pb-3 pt-[max(0.85rem,env(safe-area-inset-top))] backdrop-blur-md">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/60 bg-bg/95 px-5 pb-3 pt-[max(0.85rem,env(safe-area-inset-top))]">
         <Link to="/" className="flex items-center gap-2.5 text-fg">
           <ZMark />
           <span className="font-serif text-lg font-medium tracking-tight">Zanim</span>
@@ -153,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!hideTabs ? (
         <nav className="fixed inset-x-0 bottom-0 z-20" aria-label="Główne menu">
           <div className="mx-auto max-w-md px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
-            <div className="grid grid-cols-4 gap-1 rounded-2xl border border-line/80 bg-surface/95 p-1.5 shadow-soft backdrop-blur-xl">
+            <div className="grid grid-cols-4 gap-1 rounded-2xl border border-line/80 bg-surface p-1.5 shadow-soft">
               {TABS.map(({ to, label, icon: Icon }) => {
                 const active = isTabActive(to, pathname);
                 return (

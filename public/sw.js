@@ -1,12 +1,12 @@
 /* Zanim SW — aktualizacje bez reinstalacji ikony */
-const CACHE = "zanim-v4";
+const CACHE = "zanim-v5";
 const PRECACHE = ["/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/badge-96.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => undefined))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -61,16 +61,32 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Reszta: sieć, fallback cache (stale-while-revalidate light)
+  // Zahaszowane assety i fonty: cache-first (pliki z odciskiem są niezmienne).
+  const isImmutable =
+    url.pathname.startsWith("/assets/") || url.pathname.startsWith("/fonts/");
+
+  const putCache = (response) => {
+    if (response && response.status === 200 && response.type === "basic") {
+      const clone = response.clone();
+      caches.open(CACHE).then((cache) => cache.put(request, clone));
+    }
+    return response;
+  };
+
+  if (isImmutable) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then(putCache);
+      }),
+    );
+    return;
+  }
+
+  // Reszta: sieć, fallback cache (stale-while-revalidate)
   event.respondWith(
     fetch(request)
-      .then((response) => {
-        if (response && response.status === 200 && response.type === "basic") {
-          const clone = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, clone));
-        }
-        return response;
-      })
+      .then(putCache)
       .catch(() => caches.match(request)),
   );
 });
