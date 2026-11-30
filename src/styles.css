@@ -17,7 +17,7 @@
   --color-saved: #2f6b45;
   --color-glow: #c4a574;
   --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-card: 0 1px 0 #1c191508, 0 12px 32px -16px #1c191640;
+  --shadow-card: 0 1px 0 #1c191508, 0 1px 0 #ffffff80 inset, 0 12px 32px -16px #1c191640;
   --shadow-soft: 0 8px 40px -20px #1c191650;
 }
 
@@ -35,7 +35,7 @@ html.dark {
   --color-warn: #e07a6a;
   --color-saved: #6dba86;
   --color-glow: #8a7350;
-  --shadow-card: 0 1px 0 #00000040, 0 12px 32px -16px #00000080;
+  --shadow-card: 0 1px 0 #ffffff0a inset, 0 12px 32px -16px #00000080;
   --shadow-soft: 0 8px 40px -20px #00000090;
 }
 
@@ -46,11 +46,19 @@ html.dark .chip-shimmer {
 }
 
 @layer base {
-  html { -webkit-font-smoothing: antialiased; }
+  html {
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+  html.dark { color-scheme: dark; }
   html, body {
     min-height: 100dvh;
     background-color: var(--color-bg);
     color: var(--color-fg);
+    -webkit-tap-highlight-color: color-mix(in oklab, var(--color-fg) 12%, transparent);
   }
   body {
     margin: 0;
@@ -172,8 +180,66 @@ html.dark .chip-shimmer {
   background: var(--color-accent-fg);
 }
 
+
+/* Skip link + consistent focus for links, inputs and switches */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 80;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.75rem;
+  background: var(--color-fg);
+  color: var(--color-accent-fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-170%);
+  transition: transform 0.15s var(--ease-out-smooth);
+}
+.skip-link:focus {
+  transform: translateY(0);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-fg) 35%, transparent);
+}
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px color-mix(in oklab, var(--color-fg) 40%, transparent);
+}
+.theme-switch:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px color-mix(in oklab, var(--color-fg) 40%, transparent);
+}
+
+/* Prevent iOS zoom on form controls; keep typography readable */
+input, select, textarea {
+  font-size: 16px;
+  border-radius: 0.75rem;
+}
+.input-field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding: 0.75rem 0.85rem;
+  color: var(--color-fg);
+  font-size: 16px;
+  outline: none;
+}
+
+/* Slightly richer cards */
+.card-surface {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--color-surface) 100%, white 8%), var(--color-surface));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise-in, .rise-in-2, .rise-in-3, .pause-bars > span, .float-soft, .chip-shimmer {
     animation: none;
+  }
+  .tab-pill, .card-hover, button, a {
+    transition: none;
   }
 }

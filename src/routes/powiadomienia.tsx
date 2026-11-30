@@ -156,9 +156,9 @@ function PowiadomieniaPage() {
           </span>
           <div className="flex flex-1 flex-wrap items-center gap-2 text-sm">
             <span className="text-muted">Bez powiadomień od</span>
-            <HourSelect testId="quiet-start" value={prefs.quietStart} onChange={(h) => void update({ quietStart: h })} />
+            <HourSelect testId="quiet-start" label="Początek ciszy nocnej" value={prefs.quietStart} onChange={(h) => void update({ quietStart: h })} />
             <span className="text-muted">do</span>
-            <HourSelect testId="quiet-end" value={prefs.quietEnd} onChange={(h) => void update({ quietEnd: h })} />
+            <HourSelect testId="quiet-end" label="Koniec ciszy nocnej" value={prefs.quietEnd} onChange={(h) => void update({ quietEnd: h })} />
           </div>
         </div>
         <p className="px-1 text-xs text-subtle">Czas polski (Europe/Warsaw). Wiadomości z nocy nie przychodzą rano hurtem.</p>
@@ -221,13 +221,14 @@ function ToggleRow(props: {
   );
 }
 
-function HourSelect({ value, onChange, testId }: { value: number; onChange: (h: number) => void; testId: string }) {
+function HourSelect({ value, onChange, testId, label }: { value: number; onChange: (h: number) => void; testId: string; label: string }) {
   return (
     <select
       data-testid={testId}
+      aria-label={label}
       value={value}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="rounded-lg border border-line bg-bg px-2 py-1.5 text-sm text-fg outline-none focus:ring-2 focus:ring-fg/20"
+      className="min-h-11 rounded-lg border border-line bg-bg px-2 py-1.5 text-fg"
     >
       {HOURS.map((h) => (
         <option key={h} value={h}>
