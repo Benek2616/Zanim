@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useAdaptiveNow } from "@/lib/use-adaptive-now";
 import { ItemCard } from "@/components/item-card";
 import { PauseBars } from "@/components/pause-bars";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,6 @@ function Home() {
   const extend = useZanim((s) => s.extend);
   const remove = useZanim((s) => s.remove);
   const refreshTrackedPrices = useZanim((s) => s.refreshTrackedPrices);
-  const [now, setNow] = useState(() => Date.now());
   // Deep link z powiadomienia: /?item=<id> albo /?filter=ready
   const [filter, setFilter] = useState<Filter>(() => {
     if (typeof window === "undefined") return "all";
@@ -77,14 +77,22 @@ function Home() {
   }, []);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setTipIndex((i) => (i + 1) % TIPS.length), 6000);
-    return () => window.clearInterval(id);
+    const start = () =>
+      window.setInterval(() => {
+        if (document.hidden) return;
+        setTipIndex((i) => (i + 1) % TIPS.length);
+      }, 6000);
+    let id = start();
+    const onVis = () => {
+      window.clearInterval(id);
+      if (!document.hidden) id = start();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
 
   useEffect(() => {
@@ -97,6 +105,12 @@ function Home() {
     }
     void refreshTrackedPrices();
   }, [refreshTrackedPrices]);
+
+  const waitingReadyAts = useMemo(
+    () => items.filter((i) => i.status === "waiting").map((i) => new Date(i.readyAt).getTime()),
+    [items],
+  );
+  const now = useAdaptiveNow(waitingReadyAts);
 
   const waiting = useMemo(() => items.filter((i) => i.status === "waiting"), [items]);
   const skippedSum = useMemo(

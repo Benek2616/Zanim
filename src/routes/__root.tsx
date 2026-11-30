@@ -2,6 +2,9 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AppShell } from "@/components/app-shell";
 import appCss from "../styles.css?url";
 
+const THEME_BOOT = `try{var r=localStorage.getItem("zanim.v1");if(r){var s=JSON.parse(r);if(s&&s.state&&s.state.darkMode){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#121110");}}}catch(e){}`;
+const BOOT_CSS = "html,body{background:#f4efe6;margin:0}html.dark,html.dark body{background:#121110}";
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -27,7 +30,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Fraunces:wght@500;600&display=swap",
       },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -42,6 +45,8 @@ function RootComponent() {
     <html lang="pl">
       <head>
         <HeadContent />
+        <style dangerouslySetInnerHTML={{ __html: BOOT_CSS }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
       <body>
         <AppShell>
