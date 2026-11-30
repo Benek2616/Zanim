@@ -79,7 +79,14 @@ export function ItemCard({
 
   return (
     <article className="card-hover overflow-hidden rounded-2xl border border-line/60 bg-surface shadow-card">
-      <div className="h-1 bg-elevated">
+      <div
+        className="h-1 bg-elevated"
+        role="progressbar"
+        aria-label={ready ? "Czas oddechu minął" : "Czas oddechu"}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress)}
+      >
         <div
           className={`h-full transition-[width] duration-500 ${ready ? "bg-saved" : "bg-fg/80"}`}
           style={{ width: `${progress}%` }}

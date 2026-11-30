@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PauseBars } from "@/components/pause-bars";
@@ -38,7 +39,14 @@ export function Onboarding() {
           </span>
         </div>
 
-        <div className="mt-6 flex gap-1.5">
+        <div
+          className="mt-6 flex gap-1.5"
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={step + 1}
+          aria-label={`Krok ${step + 1} z ${STEPS.length}`}
+        >
           {STEPS.map((_, i) => (
             <div
               key={i}
@@ -77,12 +85,21 @@ export function Onboarding() {
         {!last ? (
           <button
             type="button"
-            className="w-full py-2 text-sm text-muted"
+            className="w-full min-h-11 py-2 text-sm text-muted"
             onClick={finish}
           >
             Pomiń
           </button>
         ) : null}
+        <p className="pt-2 text-center text-xs leading-relaxed text-subtle">
+          <Link to="/prywatnosc" className="underline-offset-2 hover:underline">
+            Polityka prywatności
+          </Link>
+          {" · "}
+          <Link to="/regulamin" className="underline-offset-2 hover:underline">
+            Regulamin
+          </Link>
+        </p>
       </div>
     </div>
   );

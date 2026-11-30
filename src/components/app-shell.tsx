@@ -17,6 +17,12 @@ const TABS = [
   { to: "/konto", label: "Więcej", icon: UserRound },
 ] as const;
 
+const LEGAL_PATHS = ["/prywatnosc", "/regulamin"] as const;
+
+function isLegalPath(pathname: string): boolean {
+  return (LEGAL_PATHS as readonly string[]).includes(pathname);
+}
+
 function isTabActive(to: string, pathname: string): boolean {
   if (to === "/") return pathname === "/";
   if (to === "/cennik") return pathname === "/cennik";
@@ -88,37 +94,64 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
+  if (!onboardingDone && isLegalPath(pathname)) {
+    return (
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+        <a href="#tresc" className="skip-link">
+          Przejdź do treści
+        </a>
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/60 bg-bg/80 px-5 pb-3 pt-[max(0.85rem,env(safe-area-inset-top))] backdrop-blur-md">
+          <Link to="/" className="flex items-center gap-2.5 text-fg">
+            <ZMark />
+            <span className="font-serif text-lg font-medium tracking-tight">Zanim</span>
+          </Link>
+          <Link to="/" className="text-sm font-medium text-muted">
+            Do aplikacji
+          </Link>
+        </header>
+        <main id="tresc" className="flex-1 px-5 pb-10 pt-5">
+          {children}
+        </main>
+      </div>
+    );
+  }
+
   if (!onboardingDone) return <Onboarding />;
 
   const hideTabs = pathname === "/nowe";
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/60 bg-bg/80 px-5 pb-3 pt-[max(0.85rem,env(safe-area-inset-top))] backdrop-blur-md">
+      <a href="#tresc" className="skip-link">
+        Przejdź do treści
+      </a>
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/60 bg-bg/85 px-5 pb-3 pt-[max(0.85rem,env(safe-area-inset-top))] backdrop-blur-md">
         <Link to="/" className="flex items-center gap-2.5 text-fg">
           <ZMark />
           <span className="font-serif text-lg font-medium tracking-tight">Zanim</span>
         </Link>
         {pathname === "/nowe" ? (
-          <Link to="/" className="text-sm font-medium text-muted">
+          <Link to="/" className="inline-flex min-h-11 items-center text-sm font-medium text-muted">
             Anuluj
           </Link>
         ) : (
           <Link
             to="/nowe"
-            className="chip-shimmer inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-accent-fg shadow-soft"
+            className="chip-shimmer inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-accent-fg shadow-soft"
           >
-            <Plus className="size-4" strokeWidth={2.5} />
+            <Plus className="size-4" strokeWidth={2.5} aria-hidden />
             Nowe
           </Link>
         )}
       </header>
 
-      <main className={cn("flex-1 px-5 pt-5", hideTabs ? "pb-10" : "pb-28")}>{children}</main>
+      <main id="tresc" className={cn("flex-1 px-5 pt-5", hideTabs ? "pb-10" : "pb-28")}>
+        {children}
+      </main>
       <ToastHost />
 
       {!hideTabs ? (
-        <nav className="fixed inset-x-0 bottom-0 z-20">
+        <nav className="fixed inset-x-0 bottom-0 z-20" aria-label="Główne menu">
           <div className="mx-auto max-w-md px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
             <div className="grid grid-cols-4 gap-1 rounded-2xl border border-line/80 bg-surface/95 p-1.5 shadow-soft backdrop-blur-xl">
               {TABS.map(({ to, label, icon: Icon }) => {
@@ -127,14 +160,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Link
                     key={to}
                     to={to}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "tab-pill flex flex-col items-center gap-0.5 rounded-xl py-2.5 text-[10px] font-semibold",
+                      "tab-pill flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-semibold",
                       active
                         ? "bg-fg text-accent-fg shadow-card"
                         : "text-subtle hover:text-fg",
                     )}
                   >
-                    <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} />
+                    <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} aria-hidden />
                     {label}
                   </Link>
                 );
