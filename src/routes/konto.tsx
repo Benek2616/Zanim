@@ -390,7 +390,8 @@ function KontoPage() {
             ref={fileRef}
             type="file"
             accept="application/json,.json"
-            className="hidden"
+            className="sr-only"
+            aria-label="Wybierz plik kopii zapasowej JSON"
             onChange={(e) => void onImport(e.target.files?.[0] ?? null)}
           />
           <Button variant="ghost" className="w-full text-warn" onClick={clearAll}>

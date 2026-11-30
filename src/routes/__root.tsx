@@ -13,6 +13,7 @@ export const Route = createRootRoute({
         content: "Odczekaj 48 godzin, zanim wydasz pieniądze. Zanim — poczekalnia zakupów.",
       },
       { name: "theme-color", content: "#f4efe6" },
+      { name: "color-scheme", content: "light dark" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
@@ -21,6 +22,8 @@ export const Route = createRootRoute({
       { name: "format-detection", content: "telephone=no" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
       {
         rel: "stylesheet",
@@ -28,7 +31,7 @@ export const Route = createRootRoute({
       },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/icon-192.svg" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
     ],
   }),
   component: RootComponent,

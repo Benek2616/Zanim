@@ -82,6 +82,7 @@ function Home() {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => setTipIndex((i) => (i + 1) % TIPS.length), 6000);
     return () => window.clearInterval(id);
   }, []);
@@ -159,28 +160,36 @@ function Home() {
         </p>
       ) : (
         <p className="mt-3 text-center text-xs text-subtle">
-          Plus z analizą AI — 9,99 zł / mies. lub 79,99 zł / rok.{" "}
+          Plus z analizą AI — za darmo po założeniu konta.{" "}
           <Link to="/cennik" className="font-medium text-fg underline-offset-2 hover:underline">
-            Zobacz cennik
+            Zobacz plan
           </Link>
         </p>
       )}
 
       <div className="rise-in-2 mt-4 overflow-hidden rounded-2xl border border-line/60 bg-fg px-4 py-4 text-accent-fg shadow-soft">
-        <p className="text-2xs font-semibold uppercase tracking-mark text-accent-fg/60">{tip.tag}</p>
-        <p className="mt-1 font-serif text-lg font-medium">{tip.title}</p>
-        <p className="mt-1 text-sm leading-relaxed text-accent-fg/75">{tip.body}</p>
-        <div className="mt-3 flex gap-1.5">
+        <div aria-live="polite">
+          <p className="text-2xs font-semibold uppercase tracking-mark text-accent-fg/60">{tip.tag}</p>
+          <p className="mt-1 font-serif text-lg font-medium">{tip.title}</p>
+          <p className="mt-1 text-sm leading-relaxed text-accent-fg/75">{tip.body}</p>
+        </div>
+        <div className="mt-3 flex gap-1.5" role="tablist" aria-label="Wskazówki">
           {TIPS.map((_, i) => (
             <button
               key={i}
               type="button"
-              aria-label={`Wskazówka ${i + 1}`}
+              role="tab"
+              aria-selected={i === tipIndex}
+              aria-label={`Wskazówka ${i + 1} z ${TIPS.length}`}
               onClick={() => setTipIndex(i)}
-              className={`h-1 flex-1 rounded-full transition-colors ${
-                i === tipIndex ? "bg-accent-fg" : "bg-accent-fg/25"
-              }`}
-            />
+              className="flex h-8 flex-1 items-center"
+            >
+              <span
+                className={`block h-1.5 w-full rounded-full transition-colors ${
+                  i === tipIndex ? "bg-accent-fg" : "bg-accent-fg/25"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>
@@ -217,7 +226,14 @@ function Home() {
               {formatZl(skippedSum)} / {formatZl(goal)}
             </span>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-elevated">
+          <div
+            className="mt-2 h-2 overflow-hidden rounded-full bg-elevated"
+            role="progressbar"
+            aria-label="Postęp celu oszczędności"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={goalPct}
+          >
             <div
               className="h-full rounded-full bg-saved transition-[width] duration-500"
               style={{ width: `${goalPct}%` }}
@@ -245,7 +261,7 @@ function Home() {
       <PushPrompt itemsCount={items.length} />
 
       {waiting.length > 0 ? (
-        <div className="mt-5 flex gap-1.5 rounded-xl bg-elevated/70 p-1">
+        <div className="mt-5 flex gap-1.5 rounded-xl bg-elevated/70 p-1" role="tablist" aria-label="Filtr poczekalni">
           {(
             [
               { id: "all", label: "Wszystkie", n: waiting.length },
@@ -256,6 +272,8 @@ function Home() {
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={filter === tab.id}
               onClick={() => setFilter(tab.id)}
               className={cnTab(filter === tab.id)}
             >
@@ -341,7 +359,7 @@ function Home() {
 
 function cnTab(active: boolean) {
   return [
-    "flex-1 rounded-lg py-2 text-center text-xs font-semibold transition-colors",
+    "flex-1 min-h-11 rounded-lg py-2 text-center text-xs font-semibold transition-colors",
     active ? "bg-surface text-fg shadow-card" : "text-muted",
   ].join(" ");
 }
