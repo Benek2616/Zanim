@@ -52,6 +52,8 @@ html.dark .chip-shimmer {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-padding-top: 5.5rem;
+    scroll-behavior: smooth;
+    overscroll-behavior-y: contain;
   }
   html.dark { color-scheme: dark; }
   html, body {
@@ -67,7 +69,6 @@ html.dark .chip-shimmer {
       radial-gradient(900px 420px at 90% -5%, color-mix(in oklab, var(--color-glow) 28%, transparent), transparent 55%),
       radial-gradient(700px 360px at -10% 30%, color-mix(in oklab, var(--color-elevated) 90%, transparent), transparent 50%),
       linear-gradient(180deg, var(--color-bg-top) 0%, var(--color-bg) 50%);
-    background-attachment: fixed;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
   h1, h2, h3 { font-family: var(--font-serif); text-wrap: balance; }
@@ -96,8 +97,8 @@ html.dark .chip-shimmer {
 }
 
 @keyframes rise-in {
-  0% { opacity: 0; filter: blur(4px); transform: translateY(14px); }
-  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+  0% { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .rise-in { animation: rise-in 0.5s var(--ease-out-smooth) both; }
 .rise-in-2 { animation: rise-in 0.5s var(--ease-out-smooth) 80ms both; }
@@ -236,6 +237,7 @@ input, select, textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .rise-in, .rise-in-2, .rise-in-3, .pause-bars > span, .float-soft, .chip-shimmer {
     animation: none;
   }
@@ -243,3 +245,9 @@ input, select, textarea {
     transition: none;
   }
 }
+
+.item-card-root {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 220px;
+}
+
